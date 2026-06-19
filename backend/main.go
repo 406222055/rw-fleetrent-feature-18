@@ -142,9 +142,10 @@ func listenAddr() string {
 func routes(store *Store) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/overview", store.handleOverview)
+	mux.HandleFunc("/api/requests/batch", store.handleBatchRequestAction)
+	mux.HandleFunc("/api/requests/batch/", store.handleBatchRequestAction)
 	mux.HandleFunc("/api/requests", store.handleRequests)
 	mux.HandleFunc("/api/requests/", store.handleRequestAction)
-	mux.HandleFunc("/api/requests/batch", store.handleBatchRequestAction)
 	mux.HandleFunc("/api/vehicles", store.handleVehicles)
 	mux.HandleFunc("/api/notifications", store.handleNotifications)
 	mux.HandleFunc("/api/notifications/", store.handleNotificationAction)
@@ -400,7 +401,13 @@ func (s *Store) handleRequestAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	trimmedPath := strings.Trim(r.URL.Path, "/")
+	if strings.HasPrefix(trimmedPath, "api/requests/batch") {
+		writeError(w, http.StatusBadRequest, "批量操作请使用 /api/requests/batch 接口")
+		return
+	}
+
+	parts := strings.Split(trimmedPath, "/")
 	if len(parts) != 4 || parts[0] != "api" || parts[1] != "requests" {
 		writeError(w, http.StatusNotFound, "not found")
 		return
