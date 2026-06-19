@@ -1,0 +1,130 @@
+{
+  "requests": [
+    {
+      "id": "req-1001",
+      "requester": "王晨",
+      "department": "市场部",
+      "phone": "13800001001",
+      "destination": "苏州客户现场",
+      "purpose": "客户复盘会议",
+      "vehicleType": "商务车",
+      "startAt": "2026-06-20T09:00",
+      "endAt": "2026-06-20T18:30",
+      "status": "approved",
+      "createdAt": "2026-06-19T11:51:49+08:00",
+      "updatedAt": "2026-06-19T11:54:01+08:00"
+    },
+    {
+      "id": "req-1002",
+      "requester": "林雨",
+      "department": "仓配组",
+      "phone": "13800001002",
+      "destination": "嘉定仓",
+      "purpose": "临时物料转运",
+      "vehicleType": "厢货",
+      "startAt": "2026-06-21T08:30",
+      "endAt": "2026-06-21T16:00",
+      "status": "rejected",
+      "rejectReason": "??????",
+      "createdAt": "2026-06-19T11:51:49+08:00",
+      "updatedAt": "2026-06-19T11:54:21+08:00"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "veh-001",
+      "plateNo": "沪A-RW102",
+      "name": "商务七座",
+      "type": "商务车",
+      "seats": 7,
+      "status": "available",
+      "driver": "周航",
+      "mileage": 48200,
+      "updatedAt": "2026-06-19T11:51:49+08:00"
+    },
+    {
+      "id": "veh-002",
+      "plateNo": "沪A-RW215",
+      "name": "城市轿车",
+      "type": "轿车",
+      "seats": 5,
+      "status": "available",
+      "driver": "李然",
+      "mileage": 31540,
+      "updatedAt": "2026-06-19T11:51:49+08:00"
+    },
+    {
+      "id": "veh-003",
+      "plateNo": "沪A-RW318",
+      "name": "新能源厢货",
+      "type": "厢货",
+      "seats": 2,
+      "status": "available",
+      "driver": "陈路",
+      "mileage": 62910,
+      "updatedAt": "2026-06-19T11:51:49+08:00"
+    }
+  ],
+  "logs": [
+    {
+      "id": "log-ed08dd26",
+      "requestId": "req-1001",
+      "actor": "系统",
+      "action": "created",
+      "note": "导入待审批申请",
+      "createdAt": "2026-06-19T11:51:49+08:00"
+    },
+    {
+      "id": "log-371df816",
+      "requestId": "req-1002",
+      "actor": "车队主管",
+      "action": "approved",
+      "note": "用途和时间已确认",
+      "createdAt": "2026-06-19T11:51:49+08:00"
+    },
+    {
+      "id": "log-56f66079",
+      "requestId": "req-1001",
+      "actor": "????",
+      "action": "approved",
+      "note": "??????",
+      "createdAt": "2026-06-19T11:54:01+08:00"
+    },
+    {
+      "id": "log-09db104a",
+      "requestId": "req-1002",
+      "actor": "???",
+      "action": "rejected",
+      "note": "??????",
+      "createdAt": "2026-06-19T11:54:21+08:00"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-0d92f5ca",
+      "account": "王晨",
+      "changeType": "approved",
+      "requestId": "req-1001",
+      "title": "申请已审批通过",
+      "content": "您前往苏州客户现场的用车申请已通过审批，等待派车。",
+      "read": true,
+      "channels": "inapp",
+      "extra": "{\"actor\":\"????\",\"note\":\"??????\"}",
+      "createdAt": "2026-06-19T11:54:01+08:00",
+      "readAt": "2026-06-19T11:54:21+08:00"
+    },
+    {
+      "id": "notif-12409d10",
+      "account": "林雨",
+      "changeType": "rejected",
+      "requestId": "req-1002",
+      "title": "申请已被驳回",
+      "content": "您前往嘉定仓的用车申请已被驳回，原因：??????",
+      "read": true,
+      "channels": "inapp",
+      "extra": "{\"actor\":\"???\",\"note\":\"??????\"}",
+      "createdAt": "2026-06-19T11:54:21+08:00",
+      "readAt": "2026-06-19T11:55:53+08:00"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rw-fleetrent 租赁车辆调度审批</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>rw-fleetrent</h1>
+        <p>租赁车辆调度审批工作台</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="account-switch">
+          <label for="currentUser">当前账号</label>
+          <input id="currentUser" list="userList" value="赵明" />
+          <datalist id="userList">
+            <option value="赵明"></option>
+            <option value="王晨"></option>
+            <option value="林雨"></option>
+          </datalist>
+        </div>
+        <div class="notification-wrapper">
+          <button id="notifBtn" class="icon-btn notif-btn" title="通知中心" aria-label="通知中心">
+            <span aria-hidden="true">🔔</span>
+            <span id="notifBadge" class="notif-badge" hidden>0</span>
+          </button>
+          <div id="notifPanel" class="notif-panel" hidden>
+            <div class="notif-panel-head">
+              <strong>状态变更通知</strong>
+              <button id="markAllRead" class="text-btn">全部已读</button>
+            </div>
+            <div id="notifList" class="notif-list"></div>
+          </div>
+        </div>
+        <button id="refreshBtn" class="icon-btn" title="刷新数据" aria-label="刷新数据">
+          <span aria-hidden="true">↻</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="metrics" id="metrics"></section>
+
+      <section class="workspace">
+        <aside class="panel request-panel">
+          <div class="panel-head">
+            <h2>提交申请</h2>
+          </div>
+          <form id="requestForm">
+            <label>
+              申请人
+              <input name="requester" required value="赵明" />
+            </label>
+            <label>
+              部门
+              <input name="department" required value="销售一部" />
+            </label>
+            <label>
+              联系电话
+              <input name="phone" required value="13800002026" />
+            </label>
+            <label>
+              目的地
+              <input name="destination" required value="昆山客户现场" />
+            </label>
+            <label>
+              用车事由
+              <textarea name="purpose" required rows="3">合同签署与设备验收</textarea>
+            </label>
+            <label>
+              车型
+              <select name="vehicleType" required>
+                <option>商务车</option>
+                <option>轿车</option>
+                <option>厢货</option>
+              </select>
+            </label>
+            <div class="form-grid">
+              <label>
+                开始时间
+                <input name="startAt" type="datetime-local" required />
+              </label>
+              <label>
+                结束时间
+                <input name="endAt" type="datetime-local" required />
+              </label>
+            </div>
+            <button type="submit" class="primary-btn">提交申请</button>
+          </form>
+        </aside>
+
+        <section class="panel list-panel">
+          <div class="panel-head">
+            <h2>申请队列</h2>
+            <select id="statusFilter" aria-label="按状态筛选">
+              <option value="">全部状态</option>
+              <option value="pending">待审批</option>
+              <option value="approved">已审批</option>
+              <option value="dispatched">已派车</option>
+              <option value="completed">已完成</option>
+              <option value="rejected">已驳回</option>
+            </select>
+          </div>
+          <div id="requestList" class="request-list"></div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>车辆池</h2>
+            </div>
+            <div id="vehicleList" class="vehicle-list"></div>
+          </section>
+
+          <section class="panel audit-panel">
+            <div class="panel-head">
+              <h2>审核记录</h2>
+            </div>
+            <div id="auditList" class="audit-list"></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
