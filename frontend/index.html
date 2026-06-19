@@ -95,14 +95,30 @@
         <section class="panel list-panel">
           <div class="panel-head">
             <h2>申请队列</h2>
-            <select id="statusFilter" aria-label="按状态筛选">
-              <option value="">全部状态</option>
-              <option value="pending">待审批</option>
-              <option value="approved">已审批</option>
-              <option value="dispatched">已派车</option>
-              <option value="completed">已完成</option>
-              <option value="rejected">已驳回</option>
-            </select>
+            <div class="panel-head-actions">
+              <select id="statusFilter" aria-label="按状态筛选">
+                <option value="">全部状态</option>
+                <option value="pending">待审批</option>
+                <option value="approved">已审批</option>
+                <option value="dispatched">已派车</option>
+                <option value="completed">已完成</option>
+                <option value="rejected">已驳回</option>
+              </select>
+            </div>
+          </div>
+          <div class="batch-toolbar" id="batchToolbar" hidden>
+            <label class="select-all">
+              <input type="checkbox" id="selectAll" />
+              <span>全选</span>
+            </label>
+            <span class="selected-count">已选 <strong id="selectedCount">0</strong> 条</span>
+            <div class="batch-actions">
+              <button class="batch-btn approve" data-batch-action="approve">批量通过</button>
+              <button class="batch-btn reject" data-batch-action="reject">批量驳回</button>
+              <button class="batch-btn dispatch" data-batch-action="dispatch">批量派车</button>
+              <button class="batch-btn complete" data-batch-action="return">批量归还</button>
+            </div>
+            <button class="text-btn" id="clearSelection">清空选择</button>
           </div>
           <div id="requestList" class="request-list"></div>
         </section>

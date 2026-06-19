@@ -8,6 +8,7 @@ const state = {
   status: "",
   currentUser: "",
   notifPollTimer: null,
+  selectedIDs: new Set(),
 };
 
 const statusText = {
@@ -55,6 +56,10 @@ const notifPanel = document.querySelector("#notifPanel");
 const notifListEl = document.querySelector("#notifList");
 const markAllReadBtn = document.querySelector("#markAllRead");
 const currentUserInput = document.querySelector("#currentUser");
+const batchToolbar = document.querySelector("#batchToolbar");
+const selectAllCheckbox = document.querySelector("#selectAll");
+const selectedCountEl = document.querySelector("#selectedCount");
+const clearSelectionBtn = document.querySelector("#clearSelection");
 
 initDefaults();
 bindEvents();
@@ -133,6 +138,29 @@ function bindEvents() {
     }
     await loadNotifications();
   });
+
+  selectAllCheckbox.addEventListener("change", () => {
+    if (selectAllCheckbox.checked) {
+      state.requests.forEach((req) => state.selectedIDs.add(req.id));
+    } else {
+      state.selectedIDs.clear();
+    }
+    renderRequests();
+    updateBatchToolbar();
+  });
+
+  clearSelectionBtn.addEventListener("click", () => {
+    state.selectedIDs.clear();
+    renderRequests();
+    updateBatchToolbar();
+  });
+
+  document.querySelectorAll(".batch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.batchAction;
+      runBatchAction(action);
+    });
+  });
 }
 
 async function loadAll() {
@@ -188,15 +216,20 @@ function renderMetrics() {
 function renderRequests() {
   if (!state.requests.length) {
     requestList.innerHTML = `<div class="empty">当前没有申请</div>`;
+    updateBatchToolbar();
     return;
   }
 
   requestList.innerHTML = state.requests
     .map((request) => {
       const vehicle = state.vehicles.find((item) => item.id === request.vehicleId);
+      const isSelected = state.selectedIDs.has(request.id);
       return `
-        <article class="request-card" data-request-id="${escapeHTML(request.id)}">
+        <article class="request-card ${isSelected ? "selected" : ""}" data-request-id="${escapeHTML(request.id)}">
           <div class="request-head">
+            <div class="request-select">
+              <input type="checkbox" class="request-checkbox" data-request-id="${escapeHTML(request.id)}" ${isSelected ? "checked" : ""} aria-label="选择申请 ${escapeHTML(request.id)}" />
+            </div>
             <div class="request-title">
               <strong>${escapeHTML(request.destination)}</strong>
               <span>${escapeHTML(request.requester)} · ${escapeHTML(request.department)} · ${escapeHTML(request.phone)}</span>
@@ -224,8 +257,44 @@ function renderRequests() {
     .join("");
 
   requestList.querySelectorAll("[data-action]").forEach((button) => {
-    button.addEventListener("click", () => runAction(button.dataset.requestId, button.dataset.action));
+    button.addEventListener("click", (e) => {
+      e.stopPropagation();
+      runAction(button.dataset.requestId, button.dataset.action);
+    });
   });
+
+  requestList.querySelectorAll(".request-checkbox").forEach((checkbox) => {
+    checkbox.addEventListener("change", (e) => {
+      e.stopPropagation();
+      const id = checkbox.dataset.requestId;
+      if (checkbox.checked) {
+        state.selectedIDs.add(id);
+      } else {
+        state.selectedIDs.delete(id);
+      }
+      updateBatchToolbar();
+      const card = checkbox.closest(".request-card");
+      if (card) {
+        card.classList.toggle("selected", checkbox.checked);
+      }
+    });
+  });
+
+  updateBatchToolbar();
+}
+
+function updateBatchToolbar() {
+  if (state.selectedIDs.size > 0) {
+    batchToolbar.hidden = false;
+    selectedCountEl.textContent = state.selectedIDs.size;
+    const allSelected = state.requests.length > 0 && state.selectedIDs.size === state.requests.length;
+    selectAllCheckbox.checked = allSelected;
+    selectAllCheckbox.indeterminate = state.selectedIDs.size > 0 && state.selectedIDs.size < state.requests.length;
+  } else {
+    batchToolbar.hidden = true;
+    selectAllCheckbox.checked = false;
+    selectAllCheckbox.indeterminate = false;
+  }
 }
 
 function actionButton(id, action, label, className) {
@@ -265,6 +334,67 @@ async function runAction(requestId, action) {
   });
   showToast(actionDoneText(action));
   await loadAll();
+}
+
+async function runBatchAction(action) {
+  if (state.selectedIDs.size === 0) {
+    showToast("请先选择要操作的申请");
+    return;
+  }
+  const count = state.selectedIDs.size;
+  const confirmMsg = `确定要对 ${count} 条申请执行${actionDoneText(action)}操作吗？`;
+  if (!window.confirm(confirmMsg)) return;
+
+  const payload = {
+    requestIds: Array.from(state.selectedIDs),
+    action: action,
+    actor: actorForAction(action),
+    note: noteForAction(action),
+  };
+
+  if (action === "reject") {
+    const reason = window.prompt("填写批量驳回原因", "时间或车辆资源暂不满足");
+    if (!reason) return;
+    payload.note = reason;
+  }
+  if (action === "dispatch") {
+    const availableVehicles = state.vehicles.filter((v) => v.status === "available");
+    if (availableVehicles.length === 0) {
+      showToast("没有可用车辆，请先归还车辆");
+      return;
+    }
+    const vehicleOptions = availableVehicles.map(
+      (v) => `${v.plateNo} · ${v.name} · ${v.driver}`
+    );
+    const vehiclePrompt = `选择派车车辆（输入序号 1-${availableVehicles.length}）：\n${vehicleOptions.map((v, i) => `${i + 1}. ${v}`).join("\n")}`;
+    const choice = window.prompt(vehiclePrompt, "1");
+    const idx = parseInt(choice, 10) - 1;
+    if (Number.isNaN(idx) || idx < 0 || idx >= availableVehicles.length) {
+      showToast("选择无效");
+      return;
+    }
+    payload.vehicleId = availableVehicles[idx].id;
+    payload.note = "批量派车完成";
+  }
+
+  try {
+    const result = await api("/api/requests/batch", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    const failed = result.results.filter((r) => !r.success);
+    state.selectedIDs.clear();
+    await loadAll();
+
+    if (failed.length > 0) {
+      const failMsg = failed.map((f) => `${f.requestId}: ${f.error}`).join("\n");
+      showToast(`成功 ${result.success} 条，失败 ${result.failed} 条\n${failMsg}`);
+    } else {
+      showToast(`批量操作完成：${result.success} 条全部成功`);
+    }
+  } catch (err) {
+    console.error("批量操作失败:", err);
+  }
 }
 
 function renderVehicles() {

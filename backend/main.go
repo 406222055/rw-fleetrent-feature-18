@@ -96,6 +96,20 @@ type actionPayload struct {
 	VehicleID string `json:"vehicleId"`
 }
 
+type batchActionPayload struct {
+	RequestIDs []string `json:"requestIds"`
+	Action     string   `json:"action"`
+	Actor      string   `json:"actor"`
+	Note       string   `json:"note"`
+	VehicleID  string   `json:"vehicleId"`
+}
+
+type batchResult struct {
+	RequestID string `json:"requestId"`
+	Success   bool   `json:"success"`
+	Error     string `json:"error,omitempty"`
+}
+
 func main() {
 	storePath := os.Getenv("FLEETRENT_STORE")
 	if storePath == "" {
@@ -130,6 +144,7 @@ func routes(store *Store) *http.ServeMux {
 	mux.HandleFunc("/api/overview", store.handleOverview)
 	mux.HandleFunc("/api/requests", store.handleRequests)
 	mux.HandleFunc("/api/requests/", store.handleRequestAction)
+	mux.HandleFunc("/api/requests/batch", store.handleBatchRequestAction)
 	mux.HandleFunc("/api/vehicles", store.handleVehicles)
 	mux.HandleFunc("/api/notifications", store.handleNotifications)
 	mux.HandleFunc("/api/notifications/", store.handleNotificationAction)
@@ -429,6 +444,104 @@ func (s *Store) handleRequestAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, s.Requests[reqIndex])
+}
+
+func (s *Store) handleBatchRequestAction(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+
+	var payload batchActionPayload
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		writeError(w, http.StatusBadRequest, "请求体格式不正确")
+		return
+	}
+	if len(payload.RequestIDs) == 0 {
+		writeError(w, http.StatusBadRequest, "请选择要操作的申请")
+		return
+	}
+	if payload.Action == "" {
+		writeError(w, http.StatusBadRequest, "请指定操作类型")
+		return
+	}
+
+	singlePayload := actionPayload{
+		Actor:     payload.Actor,
+		Note:      payload.Note,
+		VehicleID: payload.VehicleID,
+	}
+	if payload.Action == "reject" && strings.TrimSpace(singlePayload.Note) == "" {
+		singlePayload.Note = "批量驳回：申请不符合当前调度安排"
+	}
+	if payload.Action == "dispatch" && strings.TrimSpace(singlePayload.Note) == "" {
+		singlePayload.Note = "批量派车完成"
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	results := make([]batchResult, 0, len(payload.RequestIDs))
+	successCount := 0
+
+	for _, requestID := range payload.RequestIDs {
+		reqIndex := s.findRequest(requestID)
+		if reqIndex < 0 {
+			results = append(results, batchResult{
+				RequestID: requestID,
+				Success:   false,
+				Error:     "申请不存在",
+			})
+			continue
+		}
+
+		var err error
+		switch payload.Action {
+		case "approve":
+			err = s.approve(reqIndex, singlePayload)
+		case "reject":
+			err = s.reject(reqIndex, singlePayload)
+		case "dispatch":
+			err = s.dispatch(reqIndex, singlePayload)
+		case "return":
+			err = s.returnVehicle(reqIndex, singlePayload)
+		default:
+			results = append(results, batchResult{
+				RequestID: requestID,
+				Success:   false,
+				Error:     "操作不存在",
+			})
+			continue
+		}
+
+		if err != nil {
+			results = append(results, batchResult{
+				RequestID: requestID,
+				Success:   false,
+				Error:     err.Error(),
+			})
+		} else {
+			results = append(results, batchResult{
+				RequestID: requestID,
+				Success:   true,
+			})
+			successCount++
+		}
+	}
+
+	if successCount > 0 {
+		if err := s.saveLocked(); err != nil {
+			writeError(w, http.StatusInternalServerError, "保存失败")
+			return
+		}
+	}
+
+	writeJSON(w, map[string]any{
+		"total":   len(payload.RequestIDs),
+		"success": successCount,
+		"failed":  len(payload.RequestIDs) - successCount,
+		"results": results,
+	})
 }
 
 func (s *Store) approve(index int, payload actionPayload) error {
