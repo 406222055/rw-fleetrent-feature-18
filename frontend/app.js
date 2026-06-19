@@ -8,6 +8,12 @@ const state = {
   status: "",
   currentUser: "",
   notifPollTimer: null,
+  fullPollTimer: null,
+  ws: null,
+  wsReconnectTimer: null,
+  wsBackoff: 1000,
+  lastServerTime: 0,
+  isRefreshing: false,
   selectedIDs: new Set(),
 };
 
@@ -78,6 +84,7 @@ function initDefaults() {
   requestForm.elements.requester.value = state.currentUser;
 
   startNotificationPolling();
+  startAutoSync();
 }
 
 function bindEvents() {
@@ -202,6 +209,91 @@ function startNotificationPolling() {
   state.notifPollTimer = setInterval(() => {
     loadNotifications().catch(() => {});
   }, 8000);
+}
+
+function startAutoSync() {
+  startFullPolling();
+  startWebSocket();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      safeLoadAll();
+      if (state.ws && state.ws.readyState === WebSocket.CLOSED) {
+        state.wsBackoff = 1000;
+        startWebSocket();
+      }
+    }
+  });
+}
+
+function startFullPolling() {
+  if (state.fullPollTimer) clearInterval(state.fullPollTimer);
+  state.fullPollTimer = setInterval(() => {
+    if (!state.ws || state.ws.readyState !== WebSocket.OPEN) {
+      safeLoadAll();
+    }
+  }, 5000);
+}
+
+function startWebSocket() {
+  if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+    return;
+  }
+  if (state.wsReconnectTimer) {
+    clearTimeout(state.wsReconnectTimer);
+    state.wsReconnectTimer = null;
+  }
+
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  const wsUrl = `${proto}//${window.location.host}/ws`;
+
+  try {
+    state.ws = new WebSocket(wsUrl);
+  } catch (e) {
+    scheduleWSReconnect();
+    return;
+  }
+
+  state.ws.onopen = () => {
+    state.wsBackoff = 1000;
+  };
+
+  state.ws.onmessage = (event) => {
+    let data;
+    try {
+      data = JSON.parse(event.data);
+    } catch (_) {
+      return;
+    }
+    if (data.type && data.type !== "ping") {
+      safeLoadAll();
+    }
+  };
+
+  state.ws.onerror = () => {
+    try { state.ws.close(); } catch (_) {}
+  };
+
+  state.ws.onclose = () => {
+    scheduleWSReconnect();
+  };
+}
+
+function scheduleWSReconnect() {
+  if (state.wsReconnectTimer) return;
+  state.wsReconnectTimer = setTimeout(() => {
+    state.wsReconnectTimer = null;
+    state.wsBackoff = Math.min(state.wsBackoff * 2, 15000);
+    startWebSocket();
+  }, state.wsBackoff);
+}
+
+async function safeLoadAll() {
+  if (state.isRefreshing) return;
+  state.isRefreshing = true;
+  try {
+    await loadAll();
+  } catch (_) {}
+  state.isRefreshing = false;
 }
 
 function renderMetrics() {

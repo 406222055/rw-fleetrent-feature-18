@@ -2,6 +2,8 @@ package main
 
 import (
 	"crypto/rand"
+	"crypto/sha1"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -25,6 +27,7 @@ type Store struct {
 	Vehicles      []Vehicle       `json:"vehicles"`
 	Logs          []AuditLog      `json:"logs"`
 	Notifications []Notification  `json:"notifications"`
+	hub           *Hub
 }
 
 type Notification struct {
@@ -110,6 +113,160 @@ type batchResult struct {
 	Error     string `json:"error,omitempty"`
 }
 
+type WSEvent struct {
+	Type      string `json:"type"`
+	Timestamp string `json:"timestamp"`
+}
+
+type Hub struct {
+	clients    map[chan []byte]struct{}
+	broadcast  chan []byte
+	register   chan chan []byte
+	unregister chan chan []byte
+	mu         sync.RWMutex
+}
+
+func newHub() *Hub {
+	return &Hub{
+		clients:    make(map[chan []byte]struct{}),
+		broadcast:  make(chan []byte, 64),
+		register:   make(chan chan []byte),
+		unregister: make(chan chan []byte),
+	}
+}
+
+func (h *Hub) run() {
+	for {
+		select {
+		case ch := <-h.register:
+			h.mu.Lock()
+			h.clients[ch] = struct{}{}
+			h.mu.Unlock()
+		case ch := <-h.unregister:
+			h.mu.Lock()
+			if _, ok := h.clients[ch]; ok {
+				delete(h.clients, ch)
+				close(ch)
+			}
+			h.mu.Unlock()
+		case msg := <-h.broadcast:
+			h.mu.RLock()
+			for ch := range h.clients {
+				select {
+				case ch <- msg:
+				default:
+					h.mu.RUnlock()
+					h.mu.Lock()
+					delete(h.clients, ch)
+					close(ch)
+					h.mu.Unlock()
+					h.mu.RLock()
+				}
+			}
+			h.mu.RUnlock()
+		}
+	}
+}
+
+func (h *Hub) emit(eventType string) {
+	event := WSEvent{
+		Type:      eventType,
+		Timestamp: time.Now().Format(time.RFC3339),
+	}
+	data, err := json.Marshal(event)
+	if err != nil {
+		return
+	}
+	select {
+	case h.broadcast <- data:
+	default:
+	}
+}
+
+func (s *Store) handleWS(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("Upgrade") != "websocket" {
+		writeError(w, http.StatusBadRequest, "expected websocket upgrade")
+		return
+	}
+	key := r.Header.Get("Sec-WebSocket-Key")
+	if key == "" {
+		writeError(w, http.StatusBadRequest, "missing Sec-WebSocket-Key")
+		return
+	}
+	acceptHash := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
+	acceptKey := base64.StdEncoding.EncodeToString(acceptHash[:])
+
+	w.Header().Set("Upgrade", "websocket")
+	w.Header().Set("Connection", "Upgrade")
+	w.Header().Set("Sec-WebSocket-Accept", acceptKey)
+	w.WriteHeader(http.StatusSwitchingProtocols)
+
+	hj, ok := w.(http.Hijacker)
+	if !ok {
+		return
+	}
+	conn, _, err := hj.Hijack()
+	if err != nil {
+		return
+	}
+
+	send := make(chan []byte, 16)
+	s.hub.register <- send
+
+	defer func() {
+		s.hub.unregister <- send
+		conn.Close()
+	}()
+
+	go func() {
+		buf := make([]byte, 4096)
+		for {
+			_, err := conn.Read(buf)
+			if err != nil {
+				s.hub.unregister <- send
+				return
+			}
+		}
+	}()
+
+	ticker := time.NewTicker(25 * time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case msg, ok := <-send:
+			if !ok {
+				return
+			}
+			if err := writeWSFrame(conn, msg); err != nil {
+				return
+			}
+		case <-ticker.C:
+			if err := writeWSFrame(conn, []byte(`{"type":"ping"}`)); err != nil {
+				return
+			}
+		}
+	}
+}
+
+func writeWSFrame(conn interface{ Write([]byte) (int, error) }, payload []byte) error {
+	frame := []byte{0x81}
+	n := len(payload)
+	if n < 126 {
+		frame = append(frame, byte(n))
+	} else if n < 65536 {
+		frame = append(frame, 126, byte(n>>8), byte(n))
+	} else {
+		frame = append(frame, 127)
+		for i := 7; i >= 0; i-- {
+			frame = append(frame, byte(n>>(i*8)))
+		}
+	}
+	frame = append(frame, payload...)
+	_, err := conn.Write(frame)
+	return err
+}
+
 func main() {
 	storePath := os.Getenv("FLEETRENT_STORE")
 	if storePath == "" {
@@ -120,6 +277,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	store.hub = newHub()
+	go store.hub.run()
 
 	mux := routes(store)
 
@@ -141,6 +300,7 @@ func listenAddr() string {
 
 func routes(store *Store) *http.ServeMux {
 	mux := http.NewServeMux()
+	mux.HandleFunc("/ws", store.handleWS)
 	mux.HandleFunc("/api/overview", store.handleOverview)
 	mux.HandleFunc("/api/requests/batch", store.handleBatchRequestAction)
 	mux.HandleFunc("/api/requests/batch/", store.handleBatchRequestAction)
@@ -189,7 +349,13 @@ func (s *Store) saveLocked() error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(s.path, data, 0644)
+	if err := os.WriteFile(s.path, data, 0644); err != nil {
+		return err
+	}
+	if s.hub != nil {
+		s.hub.emit("dataUpdated")
+	}
+	return nil
 }
 
 func (s *Store) handleOverview(w http.ResponseWriter, r *http.Request) {

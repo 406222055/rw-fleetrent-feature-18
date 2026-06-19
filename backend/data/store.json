@@ -10,10 +10,9 @@
       "vehicleType": "商务车",
       "startAt": "2026-06-20T09:00",
       "endAt": "2026-06-20T18:30",
-      "status": "rejected",
-      "rejectReason": "????????",
-      "createdAt": "2026-06-19T12:20:19+08:00",
-      "updatedAt": "2026-06-19T12:21:24+08:00"
+      "status": "approved",
+      "createdAt": "2026-06-19T12:36:25+08:00",
+      "updatedAt": "2026-06-19T12:37:14+08:00"
     },
     {
       "id": "req-1002",
@@ -26,79 +25,37 @@
       "startAt": "2026-06-21T08:30",
       "endAt": "2026-06-21T16:00",
       "status": "rejected",
-      "rejectReason": "????????",
-      "createdAt": "2026-06-19T12:20:19+08:00",
-      "updatedAt": "2026-06-19T12:21:24+08:00"
+      "rejectReason": "WS sync test reject",
+      "createdAt": "2026-06-19T12:36:25+08:00",
+      "updatedAt": "2026-06-19T12:37:14+08:00"
     },
     {
-      "id": "req-a30167fa",
-      "requester": "Alice",
-      "department": "Sales",
-      "phone": "13800003333",
-      "destination": "Shanghai",
-      "purpose": "Client meeting",
+      "id": "req-294e2f28",
+      "requester": "??",
+      "department": "???",
+      "phone": "13800001009",
+      "destination": "????",
+      "purpose": "????",
       "vehicleType": "??",
-      "startAt": "2026-06-23T09:00",
+      "startAt": "2026-06-22T09:00",
+      "endAt": "2026-06-22T17:00",
+      "status": "approved",
+      "createdAt": "2026-06-19T12:40:34+08:00",
+      "updatedAt": "2026-06-19T12:40:54+08:00"
+    },
+    {
+      "id": "req-52596095",
+      "requester": "??",
+      "department": "????",
+      "phone": "13800001010",
+      "destination": "?????",
+      "purpose": "????",
+      "vehicleType": "???",
+      "startAt": "2026-06-23T08:00",
       "endAt": "2026-06-23T18:00",
       "status": "approved",
-      "createdAt": "2026-06-19T12:21:24+08:00",
-      "updatedAt": "2026-06-19T12:21:24+08:00"
-    },
-    {
-      "id": "req-151994cd",
-      "requester": "Bob",
-      "department": "Ops",
-      "phone": "13911112222",
-      "destination": "Guangzhou",
-      "purpose": "Delivery",
-      "vehicleType": "???",
-      "startAt": "2026-06-25T08:00",
-      "endAt": "2026-06-25T20:00",
-      "status": "approved",
-      "createdAt": "2026-06-19T12:22:06+08:00",
-      "updatedAt": "2026-06-19T12:22:06+08:00"
-    },
-    {
-      "id": "req-61a68879",
-      "requester": "Bob",
-      "department": "Ops",
-      "phone": "13911112222",
-      "destination": "Shenzhen",
-      "purpose": "Visit",
-      "vehicleType": "???",
-      "startAt": "2026-06-26T08:00",
-      "endAt": "2026-06-26T20:00",
-      "status": "approved",
-      "createdAt": "2026-06-19T12:22:06+08:00",
-      "updatedAt": "2026-06-19T12:22:06+08:00"
-    },
-    {
-      "id": "req-0062444d",
-      "requester": "Carol",
-      "department": "HR",
-      "phone": "13600001111",
-      "destination": "Hangzhou",
-      "purpose": "Interview",
-      "vehicleType": "??",
-      "startAt": "2026-06-24T09:00",
-      "endAt": "2026-06-24T12:00",
-      "status": "approved",
-      "createdAt": "2026-06-19T12:22:50+08:00",
-      "updatedAt": "2026-06-19T12:22:50+08:00"
-    },
-    {
-      "id": "req-cc9de21e",
-      "requester": "Carol",
-      "department": "HR",
-      "phone": "13600001111",
-      "destination": "Nanjing",
-      "purpose": "Training",
-      "vehicleType": "??",
-      "startAt": "2026-06-24T14:00",
-      "endAt": "2026-06-24T18:00",
-      "status": "approved",
-      "createdAt": "2026-06-19T12:22:50+08:00",
-      "updatedAt": "2026-06-19T12:22:50+08:00"
+      "createdAt": "2026-06-19T12:40:34+08:00",
+      "updatedAt": "2026-06-19T12:40:54+08:00"
     }
   ],
   "vehicles": [
@@ -111,7 +68,7 @@
       "status": "available",
       "driver": "周航",
       "mileage": 48200,
-      "updatedAt": "2026-06-19T12:20:19+08:00"
+      "updatedAt": "2026-06-19T12:36:25+08:00"
     },
     {
       "id": "veh-002",
@@ -122,7 +79,7 @@
       "status": "available",
       "driver": "李然",
       "mileage": 31540,
-      "updatedAt": "2026-06-19T12:20:19+08:00"
+      "updatedAt": "2026-06-19T12:36:25+08:00"
     },
     {
       "id": "veh-003",
@@ -133,207 +90,123 @@
       "status": "available",
       "driver": "陈路",
       "mileage": 62910,
-      "updatedAt": "2026-06-19T12:20:19+08:00"
+      "updatedAt": "2026-06-19T12:36:25+08:00"
     }
   ],
   "logs": [
     {
-      "id": "log-31bb7831",
+      "id": "log-62ca9c78",
       "requestId": "req-1001",
       "actor": "系统",
       "action": "created",
       "note": "导入待审批申请",
-      "createdAt": "2026-06-19T12:20:19+08:00"
+      "createdAt": "2026-06-19T12:36:25+08:00"
     },
     {
-      "id": "log-dcf02419",
+      "id": "log-482ba774",
       "requestId": "req-1002",
       "actor": "车队主管",
       "action": "approved",
       "note": "用途和时间已确认",
-      "createdAt": "2026-06-19T12:20:19+08:00"
+      "createdAt": "2026-06-19T12:36:25+08:00"
     },
     {
-      "id": "log-50f3bc76",
+      "id": "log-bfefa4e6",
       "requestId": "req-1001",
-      "actor": "???",
-      "action": "rejected",
-      "note": "????????",
-      "createdAt": "2026-06-19T12:21:24+08:00"
+      "actor": "TestManager",
+      "action": "approved",
+      "note": "WS sync test approve",
+      "createdAt": "2026-06-19T12:37:14+08:00"
     },
     {
-      "id": "log-e746ec0c",
+      "id": "log-bd1ffe84",
       "requestId": "req-1002",
-      "actor": "???",
+      "actor": "TestManager",
       "action": "rejected",
-      "note": "????????",
-      "createdAt": "2026-06-19T12:21:24+08:00"
+      "note": "WS sync test reject",
+      "createdAt": "2026-06-19T12:37:14+08:00"
     },
     {
-      "id": "log-4370d33b",
-      "requestId": "req-a30167fa",
+      "id": "log-48ebdcc0",
+      "requestId": "req-294e2f28",
       "actor": "申请人",
       "action": "created",
       "note": "提交租赁用车申请",
-      "createdAt": "2026-06-19T12:21:24+08:00"
+      "createdAt": "2026-06-19T12:40:34+08:00"
     },
     {
-      "id": "log-0583e1a2",
-      "requestId": "req-a30167fa",
-      "actor": "Manager",
-      "action": "approved",
-      "note": "Single approve",
-      "createdAt": "2026-06-19T12:21:24+08:00"
-    },
-    {
-      "id": "log-787b02d6",
-      "requestId": "req-151994cd",
+      "id": "log-7386fd54",
+      "requestId": "req-52596095",
       "actor": "申请人",
       "action": "created",
       "note": "提交租赁用车申请",
-      "createdAt": "2026-06-19T12:22:06+08:00"
+      "createdAt": "2026-06-19T12:40:34+08:00"
     },
     {
-      "id": "log-3df8f06c",
-      "requestId": "req-61a68879",
-      "actor": "申请人",
-      "action": "created",
-      "note": "提交租赁用车申请",
-      "createdAt": "2026-06-19T12:22:06+08:00"
-    },
-    {
-      "id": "log-963a21fa",
-      "requestId": "req-151994cd",
-      "actor": "Manager",
+      "id": "log-a5696f6a",
+      "requestId": "req-294e2f28",
+      "actor": "TestManager",
       "action": "approved",
-      "note": "Batch approve test",
-      "createdAt": "2026-06-19T12:22:06+08:00"
+      "note": "????WS????",
+      "createdAt": "2026-06-19T12:40:54+08:00"
     },
     {
-      "id": "log-c8ba75a5",
-      "requestId": "req-61a68879",
-      "actor": "Manager",
+      "id": "log-24478a69",
+      "requestId": "req-52596095",
+      "actor": "TestManager",
       "action": "approved",
-      "note": "Batch approve test",
-      "createdAt": "2026-06-19T12:22:06+08:00"
-    },
-    {
-      "id": "log-1f0e6ef4",
-      "requestId": "req-0062444d",
-      "actor": "申请人",
-      "action": "created",
-      "note": "提交租赁用车申请",
-      "createdAt": "2026-06-19T12:22:50+08:00"
-    },
-    {
-      "id": "log-86efc7b8",
-      "requestId": "req-cc9de21e",
-      "actor": "申请人",
-      "action": "created",
-      "note": "提交租赁用车申请",
-      "createdAt": "2026-06-19T12:22:50+08:00"
-    },
-    {
-      "id": "log-b21a0dd6",
-      "requestId": "req-0062444d",
-      "actor": "HRManager",
-      "action": "approved",
-      "note": "Approve for Carol",
-      "createdAt": "2026-06-19T12:22:50+08:00"
-    },
-    {
-      "id": "log-322d6a28",
-      "requestId": "req-cc9de21e",
-      "actor": "HRManager",
-      "action": "approved",
-      "note": "Approve for Carol",
-      "createdAt": "2026-06-19T12:22:50+08:00"
+      "note": "????WS????",
+      "createdAt": "2026-06-19T12:40:54+08:00"
     }
   ],
   "notifications": [
     {
-      "id": "notif-e1d8b5bd",
+      "id": "notif-cc7394ff",
       "account": "王晨",
-      "changeType": "rejected",
+      "changeType": "approved",
       "requestId": "req-1001",
-      "title": "申请已被驳回",
-      "content": "您前往苏州客户现场的用车申请已被驳回，原因：????????",
+      "title": "申请已审批通过",
+      "content": "您前往苏州客户现场的用车申请已通过审批，等待派车。",
       "read": false,
       "channels": "inapp",
-      "extra": "{\"actor\":\"???\",\"note\":\"????????\"}",
-      "createdAt": "2026-06-19T12:21:24+08:00"
+      "extra": "{\"actor\":\"TestManager\",\"note\":\"WS sync test approve\"}",
+      "createdAt": "2026-06-19T12:37:14+08:00"
     },
     {
-      "id": "notif-35b99b06",
+      "id": "notif-aefb669e",
       "account": "林雨",
       "changeType": "rejected",
       "requestId": "req-1002",
       "title": "申请已被驳回",
-      "content": "您前往嘉定仓的用车申请已被驳回，原因：????????",
+      "content": "您前往嘉定仓的用车申请已被驳回，原因：WS sync test reject",
       "read": false,
       "channels": "inapp",
-      "extra": "{\"actor\":\"???\",\"note\":\"????????\"}",
-      "createdAt": "2026-06-19T12:21:24+08:00"
+      "extra": "{\"actor\":\"TestManager\",\"note\":\"WS sync test reject\"}",
+      "createdAt": "2026-06-19T12:37:14+08:00"
     },
     {
-      "id": "notif-0904165b",
-      "account": "Alice",
+      "id": "notif-9514c074",
+      "account": "??",
       "changeType": "approved",
-      "requestId": "req-a30167fa",
+      "requestId": "req-294e2f28",
       "title": "申请已审批通过",
-      "content": "您前往Shanghai的用车申请已通过审批，等待派车。",
+      "content": "您前往????的用车申请已通过审批，等待派车。",
       "read": false,
       "channels": "inapp",
-      "extra": "{\"actor\":\"Manager\",\"note\":\"Single approve\"}",
-      "createdAt": "2026-06-19T12:21:24+08:00"
+      "extra": "{\"actor\":\"TestManager\",\"note\":\"????WS????\"}",
+      "createdAt": "2026-06-19T12:40:54+08:00"
     },
     {
-      "id": "notif-3ab2d10f",
-      "account": "Bob",
+      "id": "notif-82fb2d84",
+      "account": "??",
       "changeType": "approved",
-      "requestId": "req-151994cd",
+      "requestId": "req-52596095",
       "title": "申请已审批通过",
-      "content": "您前往Guangzhou的用车申请已通过审批，等待派车。",
+      "content": "您前往?????的用车申请已通过审批，等待派车。",
       "read": false,
       "channels": "inapp",
-      "extra": "{\"actor\":\"Manager\",\"note\":\"Batch approve test\"}",
-      "createdAt": "2026-06-19T12:22:06+08:00"
-    },
-    {
-      "id": "notif-1ddaf511",
-      "account": "Bob",
-      "changeType": "approved",
-      "requestId": "req-61a68879",
-      "title": "申请已审批通过",
-      "content": "您前往Shenzhen的用车申请已通过审批，等待派车。",
-      "read": false,
-      "channels": "inapp",
-      "extra": "{\"actor\":\"Manager\",\"note\":\"Batch approve test\"}",
-      "createdAt": "2026-06-19T12:22:06+08:00"
-    },
-    {
-      "id": "notif-0225e6fd",
-      "account": "Carol",
-      "changeType": "approved",
-      "requestId": "req-0062444d",
-      "title": "申请已审批通过",
-      "content": "您前往Hangzhou的用车申请已通过审批，等待派车。",
-      "read": false,
-      "channels": "inapp",
-      "extra": "{\"actor\":\"HRManager\",\"note\":\"Approve for Carol\"}",
-      "createdAt": "2026-06-19T12:22:50+08:00"
-    },
-    {
-      "id": "notif-331e2f7e",
-      "account": "Carol",
-      "changeType": "approved",
-      "requestId": "req-cc9de21e",
-      "title": "申请已审批通过",
-      "content": "您前往Nanjing的用车申请已通过审批，等待派车。",
-      "read": false,
-      "channels": "inapp",
-      "extra": "{\"actor\":\"HRManager\",\"note\":\"Approve for Carol\"}",
-      "createdAt": "2026-06-19T12:22:50+08:00"
+      "extra": "{\"actor\":\"TestManager\",\"note\":\"????WS????\"}",
+      "createdAt": "2026-06-19T12:40:54+08:00"
     }
   ]
 }
